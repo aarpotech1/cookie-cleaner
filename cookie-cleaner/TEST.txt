@@ -1,0 +1,17 @@
+CAPTAIN RICK'S COOKIE CLEANER — TEST RESULTS
+Seeded cookies: 20 total (11 named good, 9 named bad)
+
+PASS  good cookies classified KEEP — 11 of 11
+PASS  bad cookies classified CLEAN — 9 of 9
+PASS  chrome store detected — Chrome/Chromium
+PASS  chrome store row count — 20 rows
+PASS  chrome clean removed exactly the bad — cleaned 9
+PASS  chrome clean kept exactly the good — kept 11
+PASS  backup written before deletion — /tmp/cookie-cleaner-test-9no0_jdw/Cookies.bak
+PASS  every good cookie still present
+PASS  no bad cookie remains
+PASS  firefox store detected — Firefox
+PASS  firefox clean counts match — kept 11, cleaned 9
+PASS  demo store seeds 9 good / 8 bad — keep 9, clean 8 of 17
+
+CHECKS: 12 run, 12 passed, 0 failed

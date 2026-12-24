@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Captain Rick's Cookie Cleaner — by AARPOTECH</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Georgia, 'Times New Roman', serif;
+         background:#101418; color:#e8e2d0; }
+  .face { max-width: 860px; margin: 0 auto; padding: 20px 16px 48px; }
+  .plate { border: 2px solid #b08d3e; border-radius: 10px;
+           background: linear-gradient(180deg,#1b222b,#141a20);
+           padding: 18px 20px; text-align:center; }
+  .plate h1 { margin: 0; font-size: 26px; letter-spacing: 1px; color:#e9c46a; }
+  .plate p { margin: 6px 0 0; color:#bdb49b; font-size: 14px; }
+  .scope { margin-top: 16px; border:1px solid #3a4653; border-radius:8px;
+           background:#161d24; padding: 14px 16px; font-size: 15px;
+           line-height: 1.55; }
+  .scope b { color:#e9c46a; }
+  .bar { margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;
+         align-items:center; }
+  button { font: inherit; cursor: pointer; border-radius: 8px;
+           border: 1px solid #b08d3e; background:#22303c; color:#e8e2d0;
+           padding: 10px 16px; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  #cleanBtn { background:#5a2323; border-color:#a04a4a; }
+  label.confirm { font-size: 14px; color:#bdb49b; }
+  input[type=text] { font: inherit; padding: 8px 10px; border-radius: 6px;
+                     border:1px solid #3a4653; background:#0d1114;
+                     color:#e8e2d0; width: 110px; }
+  table { width:100%; border-collapse: collapse; margin-top: 16px;
+          font-size: 14px; }
+  th, td { text-align:left; padding: 7px 8px; border-bottom: 1px solid #2a333d;
+           vertical-align: top; }
+  th { color:#bdb49b; font-weight: normal; letter-spacing: .5px; }
+  .keep { color:#8fd18b; font-weight:bold; }
+  .clean { color:#e88f8f; font-weight:bold; }
+  .why { color:#9aa3ab; }
+  #status { margin-top: 14px; font-size: 15px; color:#e9c46a; min-height: 1.4em; }
+  .foot { margin-top: 26px; color:#7d7460; font-size: 13px; text-align:center; }
+</style>
+</head>
+<body>
+<div class="face">
+  <div class="plate">
+    <h1>🍪 CAPTAIN RICK'S COOKIE CLEANER</h1>
+    <p>by AARPOTECH — cleans the bad cookies, keeps the good ones</p>
+  </div>
+
+  <div class="scope">
+    <b>What this face does:</b> it shows you the cookies in this program's
+    own built-in <b>demo store</b> and sorts them into
+    <span class="keep">KEEP</span> (sign-ins, preferences — the good ones) and
+    <span class="clean">CLEAN</span> (named trackers and ad networks — the bad
+    ones). Nothing is deleted until you say so, in so many words.<br><br>
+    <b>The plain scope:</b> this cleaner works on cookie files
+    <b>you point it at</b>, on <b>your own machine</b> — a copy of your own
+    browser's cookie file, or this demo store. It cannot reach into anyone
+    else's browser, and it never runs behind your back. To clean a real
+    browser's cookies, use the command line in the README: copy the cookie
+    file, clean the copy, keep the backup.
+  </div>
+
+  <div class="bar">
+    <button id="listBtn">LIST THE COOKIES</button>
+    <label class="confirm">
+      <input type="checkbox" id="sureBox"> I understand cleaning deletes the
+      CLEAN cookies from the demo store (a backup is kept)
+    </label>
+    <input type="text" id="word" placeholder="type CLEAN" autocomplete="off">
+    <button id="cleanBtn" disabled>CLEAN THE BAD ONES</button>
+  </div>
+  <div id="status"></div>
+  <div id="tableWrap"></div>
+
+  <p class="foot">Captain Rick's Cookie Cleaner, by AARPOTECH · Free bonus
+  tool, ships with Captain Rick's Personal Tricorder · Full source code in
+  this package — read it, edit it, it's yours.</p>
+</div>
+
+<script>
+"use strict";
+var listBtn = document.getElementById('listBtn'),
+    cleanBtn = document.getElementById('cleanBtn'),
+    sureBox = document.getElementById('sureBox'),
+    word = document.getElementById('word'),
+    statusEl = document.getElementById('status'),
+    wrap = document.getElementById('tableWrap');
+
+function gate() {
+  cleanBtn.disabled = !(sureBox.checked && word.value === 'CLEAN');
+}
+sureBox.addEventListener('change', gate);
+word.addEventListener('input', gate);
+
+function render(items) {
+  if (!items.length) {
+    wrap.innerHTML = '<p class="why">The store is empty.</p>';
+    return;
+  }
+  var keep = 0, clean = 0, html =
+    '<table><tr><th></th><th>HOST</th><th>NAME</th><th>WHY</th></tr>';
+  items.forEach(function (it) {
+    if (it.verdict === 'KEEP') { keep++; } else { clean++; }
+    html += '<tr><td class="' + (it.verdict === 'KEEP' ? 'keep' : 'clean') +
+      '">' + it.verdict + '</td><td>' + it.host + '</td><td>' + it.name +
+      '</td><td class="why">' + it.reason + '</td></tr>';
+  });
+  html += '</table>';
+  wrap.innerHTML = html;
+  statusEl.textContent = 'KEEP: ' + keep + ' · CLEAN: ' + clean +
+    ' · TOTAL: ' + items.length;
+}
+
+function list() {
+  statusEl.textContent = 'Reading the demo store…';
+  fetch('/api/list').then(function (r) { return r.json(); })
+    .then(function (d) { render(d.items); })
+    .catch(function () {
+      statusEl.textContent = 'Open this face through the program ' +
+        '(python3 cookie_cleaner.py serve) so it can read the demo store.';
+    });
+}
+
+listBtn.addEventListener('click', list);
+
+cleanBtn.addEventListener('click', function () {
+  fetch('/api/clean', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ confirm: word.value })
+  }).then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (d.error) { statusEl.textContent = d.error; return; }
+      statusEl.textContent = 'Done. Cleaned: ' + d.cleaned + ' · Kept: ' +
+        d.kept + ' · Backup written next to the demo store.';
+      sureBox.checked = false; word.value = ''; gate();
+      list();
+    })
+    .catch(function () { statusEl.textContent = 'The clean did not go through.'; });
+});
+
+list();
+</script>
+</body>
+</html>
